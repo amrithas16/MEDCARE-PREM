@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="margin-bottom: 2.5rem;">Administrative Console</h2>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+    <!-- Doctors Section -->
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3>Registered Doctors</h3>
+            <a href="{% url 'add_doctor' %}" class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.8rem;">Add Manual</a>
+        </div>
+        <div style="max-height: 400px; overflow-y: auto;">
+            {% for dr in doctors %}
+            <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 0.8rem; border: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="color: var(--primary);">Dr. {{ dr.name }}</h4>
+                        <p style="font-size: 0.8rem; opacity: 0.7;">{{ dr.specialization }} | {{ dr.department }}</p>
+                        <p style="font-size: 0.7rem; opacity: 0.5;">Contact: {{ dr.contact }} | Room: {{ dr.room_cabin }}</p>
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Patients & Predictions -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Patient Insights</h3>
+        <div style="max-height: 400px; overflow-y: auto;">
+            {% for pt in patients %}
+            <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 0.8rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <strong>{{ pt.full_name }}</strong>
+                    <span style="font-size: 0.8rem; opacity: 0.6;">{{ pt.gender }}, {{ pt.age }}y | {{ pt.contact }}</span>
+                </div>
+
+                <div style="margin-top: 0.5rem; color: var(--accent); font-weight: 600; font-size: 0.9rem;">
+                    {% if pt.prediction_result %}
+                        {{ pt.prediction_result }}
+                    {% else %}
+                        No predictions recorded
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- All Appointments -->
+<div class="glass-card">
+    <h3 style="margin-bottom: 1.5rem;">System-wide Appointments</h3>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <th style="padding: 1rem;">Patient</th>
+                <th style="padding: 1rem;">Doctor</th>
+                <th style="padding: 1rem;">Date</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ap in appointments %}
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 1rem;">{{ ap.patient_name }}</td>
+                <td style="padding: 1rem;">Dr. {{ ap.doctor.name }}</td>
+                <td style="padding: 1rem;">{{ ap.appointment_date }}</td>
+                <td style="padding: 1rem;">
+                    <span style="padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; 
+                        {% if ap.status == 'ACCEPTED' %} background: #22c55e;
+                        {% elif ap.status == 'REJECTED' %} background: #ef4444;
+                        {% else %} background: #f59e0b; {% endif %}">
+                        {{ ap.status }}
+                    </span>
+                </td>
+                <td style="padding: 1rem;">
+                    <a href="{% url 'delete_appointment' ap.id %}" style="color: #ef4444; font-size: 0.8rem; text-decoration: none;">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

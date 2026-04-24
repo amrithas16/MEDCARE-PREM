@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;" class="glass-card">
+    <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">Add New Doctor</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Dr. John Doe" required>
+        
+        <label>Specialization</label>
+        <input type="text" name="specialization" placeholder="e.g. Cardiologist" required>
+        
+        <label>Department</label>
+        <input type="text" name="department" placeholder="e.g. Cardiology" required>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Add Doctor</button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="width: 100%; margin-top: 0.5rem;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

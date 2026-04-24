@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;" class="glass-card">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Update Profile</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <label>Full Name</label>
+        <input type="text" name="name" value="{{ doctor.name }}" required>
+        
+        <label>Contact Details</label>
+        <input type="text" name="contact" value="{{ doctor.contact }}" required>
+        
+        <label>Specialization</label>
+        <input type="text" name="specialization" value="{{ doctor.specialization }}" required>
+        
+        <label>Experience</label>
+        <input type="text" name="experience" value="{{ doctor.experience }}" required>
+        
+        <label>Department</label>
+        <input type="text" name="department" value="{{ doctor.department }}" required>
+        
+        <label>Room/Cabin</label>
+        <input type="text" name="room_cabin" value="{{ doctor.room_cabin }}" required>
+        
+        <label>Bio</label>
+        <textarea name="bio" rows="4">{{ doctor.bio }}</textarea>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Save Changes</button>
+        <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline" style="width: 100%; margin-top: 0.5rem;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

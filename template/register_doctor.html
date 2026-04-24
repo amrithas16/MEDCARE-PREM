@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;" class="glass-card">
+    <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">Doctor Join Request</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Username</label>
+                <input type="text" name="username" required>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Full Name</label>
+                <input type="text" name="name" required>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Contact Details</label>
+                <input type="text" name="contact" required>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Gender</label>
+                <select name="gender" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Email</label>
+        <input type="email" name="email" required>
+        
+        <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Password</label>
+        <input type="password" name="password" required>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Specialization</label>
+                <input type="text" name="specialization" placeholder="e.g. Cardiologist" required>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Experience</label>
+                <input type="text" name="experience" placeholder="e.g. 5 Years" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Department</label>
+                <input type="text" name="department" placeholder="e.g. Cardiology" required>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem; opacity: 0.8;">Room/Cabin</label>
+                <input type="text" name="room_cabin" placeholder="e.g. Room 101" required>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 1rem;">Submit Application</button>
+    </form>
+
+</div>
+{% endblock %}

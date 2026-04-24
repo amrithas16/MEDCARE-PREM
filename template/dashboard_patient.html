@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Welcome, {{ patient.full_name }}</h2>
+    <div>
+        <a href="{% url 'update_patient' %}" class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.8rem;">Update Profile</a>
+        <a href="{% url 'predict' %}" class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.8rem;">Check Diabetes Risk</a>
+    </div>
+</div>
+
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <!-- Main Section: Doctors & Booking -->
+    <div>
+        <div class="glass-card" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem;">Find a Doctor</h3>
+            <form method="GET" style="display: flex; gap: 1rem;">
+                <input type="text" name="dept" placeholder="Filter by Department (e.g. Heart, Eye)" value="{{ request.GET.dept }}">
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+            
+            <div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                {% for dr in doctors %}
+                <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                    <h4 style="color: var(--primary);">Dr. {{ dr.name }}</h4>
+                    <p style="font-size: 0.9rem; opacity: 0.8;">{{ dr.specialization }} ({{ dr.department }})</p>
+                    <button onclick="openBooking('{{ dr.id }}', '{{ dr.name }}')" class="btn btn-outline" style="margin-top: 1rem; width: 100%; padding: 0.5rem;">Book Now</button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Appointment Status -->
+        <div class="glass-card">
+            <h3 style="margin-bottom: 1rem;">Your Appointments</h3>
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 1rem;">Doctor</th>
+                        <th style="padding: 1rem;">Date</th>
+                        <th style="padding: 1rem;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ap in appointments %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 1rem;">Dr. {{ ap.doctor.name }}</td>
+                        <td style="padding: 1rem;">{{ ap.appointment_date }}</td>
+                        <td style="padding: 1rem;">
+                            <span style="padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; 
+                                {% if ap.status == 'ACCEPTED' %} background: #22c55e; color: white;
+                                {% elif ap.status == 'REJECTED' %} background: #ef4444; color: white;
+                                {% else %} background: #f59e0b; color: white; {% endif %}">
+                                {{ ap.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="padding: 1rem; opacity: 0.5;">No appointments yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sidebar: Prediction Result -->
+    <div>
+        <div class="glass-card" style="border-color: var(--accent);">
+            <h3 style="margin-bottom: 1rem; color: var(--accent);">Prediction Result</h3>
+            {% if patient.prediction_result %}
+                <p style="font-size: 1.2rem; font-weight: 600;">{{ patient.prediction_result }}</p>
+                <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.5rem;">Last checked: Just now</p>
+            {% else %}
+                <p style="opacity: 0.6;">No predictions yet. Take the test to see your results.</p>
+                <a href="{% url 'predict' %}" class="btn btn-outline" style="margin-top: 1rem; width: 100%;">Start Test</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Booking Modal (Hidden by default) -->
+<div id="bookingModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center;">
+    <div class="glass-card" style="width: 90%; max-width: 500px; background: #1e293b;">
+        <h3>Book Appointment with <span id="modalDoctorName" style="color: var(--primary);"></span></h3>
+        <form action="{% url 'book_appointment' %}" method="POST" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            <input type="hidden" name="doctor" id="modalDoctorId">
+            <label style="display: block; margin-bottom: 0.5rem;">Appointment Date</label>
+            <input type="date" name="date" required>
+            <label style="display: block; margin-bottom: 0.5rem;">Message for Doctor</label>
+            <textarea name="message" placeholder="Optional notes..."></textarea>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Confirm Booking</button>
+                <button type="button" onclick="closeBooking()" class="btn btn-outline" style="flex: 1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openBooking(id, name) {
+        document.getElementById('modalDoctorId').value = id;
+        document.getElementById('modalDoctorName').innerText = name;
+        document.getElementById('bookingModal').style.display = 'flex';
+    }
+    function closeBooking() {
+        document.getElementById('bookingModal').style.display = 'none';
+    }
+</script>
+{% endblock %}

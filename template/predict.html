@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 2rem auto;" class="glass-card">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Health Prediction Engine</h2>
+    <p style="text-align: center; opacity: 0.7; margin-bottom: 2rem;">Please fill in your physiological details for analysis.</p>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <label>Age</label>
+                <input type="number" step="any" name="age" placeholder="0.05" required>
+            </div>
+            <div>
+                <label>Sex</label>
+                <select name="sex" required>
+                    <option value="0.05">Male</option>
+                    <option value="-0.04">Female</option>
+                    <option value="0">Binary/Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Body Mass Index (BMI)</label>
+                <input type="number" step="any" name="bmi" placeholder="0.05" required>
+            </div>
+            <div>
+                <label>Average Blood Pressure</label>
+                <input type="number" step="any" name="bp" placeholder="0.05" required>
+            </div>
+            <div>
+                <label>Serum 1</label>
+                <input type="number" step="any" name="s1" required>
+            </div>
+            <div>
+                <label>Serum 2</label>
+                <input type="number" step="any" name="s2" required>
+            </div>
+            <div>
+                <label>Serum 3</label>
+                <input type="number" step="any" name="s3" required>
+            </div>
+            <div>
+                <label>Serum 4</label>
+                <input type="number" step="any" name="s4" required>
+            </div>
+            <div>
+                <label>Serum 5</label>
+                <input type="number" step="any" name="s5" required>
+            </div>
+            <div>
+                <label>Serum 6</label>
+                <input type="number" step="any" name="s6" required>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 2rem; padding: 1.2rem; font-size: 1.1rem;">Run Analysis</button>
+    </form>
+</div>
+{% endblock %}

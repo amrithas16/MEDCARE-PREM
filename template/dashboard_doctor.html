@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Doctor Dashboard | Dr. {{ doctor.name }}</h2>
+    <div>
+        <span style="opacity: 0.7; margin-right: 1rem;">{{ doctor.specialization }} | {{ doctor.department }}</span>
+        <a href="{% url 'update_doctor' %}" class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.8rem;">Update Profile</a>
+    </div>
+
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <!-- Appointments Section -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Appointment Requests</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 1rem;">Patient</th>
+                    <th style="padding: 1rem;">Date</th>
+                    <th style="padding: 1rem;">Status</th>
+                    <th style="padding: 1rem;">Diabetes Result</th>
+                    <th style="padding: 1rem;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ap in appointments %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">{{ ap.patient.full_name }} ({{ ap.age }}y)</td>
+                    <td style="padding: 1rem;">{{ ap.appointment_date }}</td>
+                    <td style="padding: 1rem;">
+                        <span style="padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; 
+                            {% if ap.status == 'ACCEPTED' %} background: #22c55e;
+                            {% elif ap.status == 'REJECTED' %} background: #ef4444;
+                            {% else %} background: #f59e0b; {% endif %}">
+                            {{ ap.status }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem;">
+                        {% if ap.patient.prediction_result %}
+                            <button onclick="alert('Result for {{ ap.patient.full_name }}: {{ ap.patient.prediction_result }}')" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">View Result</button>
+                        {% else %}
+                            <span style="opacity: 0.5;">No test</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem;">
+
+                        {% if ap.status == 'PENDING' %}
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{% url 'update_status' ap.id 'ACCEPTED' %}" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.8rem;">Accept</a>
+                            <a href="{% url 'update_status' ap.id 'REJECTED' %}" class="btn btn-outline" style="padding: 0.4rem 1rem; font-size: 0.8rem; border-color: #ef4444; color: #ef4444;">Reject</a>
+                        </div>
+                        {% else %}
+                        <span style="opacity: 0.5;">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="padding: 1rem; text-align: center; opacity: 0.5;">No requests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Leave Management Section -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Manage Leave</h3>
+        <form action="{% url 'mark_leave' %}" method="POST">
+            {% csrf_token %}
+            <label style="display: block; margin-bottom: 0.5rem;">Mark Single Day Leave</label>
+            <input type="date" name="date" required>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Mark Leave</button>
+        </form>
+
+        <h4 style="margin-top: 2rem; margin-bottom: 1rem;">Your Upcoming Leaves</h4>
+        <div style="max-height: 200px; overflow-y: auto;">
+            {% for leave in leaves %}
+            <div style="display: flex; justify-content: space-between; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 0.5rem;">
+                <span>{{ leave.date }}</span>
+                <span style="color: #ef4444;">On Leave</span>
+            </div>
+            {% empty %}
+            <p style="opacity: 0.5; font-size: 0.9rem;">No leaves marked.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
